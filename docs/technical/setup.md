@@ -32,9 +32,9 @@ Application available at `http://localhost:5173`
 | `npm run lint` | Run ESLint |
 | `npm run lint:fix` | Run ESLint with auto-fix |
 | `npm run format` | Run Prettier |
-| `npm run test` | Run Vitest |
-| `npm run test:coverage` | Run Vitest with coverage report |
 | `npm run type-check` | Run TypeScript compiler (no emit) |
+
+Note: automated tests are not part of the development workflow until Phase 7. See [Phase Overview](../phases/overview.md) for the testing strategy.
 
 ## Environment Variables
 
@@ -55,7 +55,6 @@ All environment variables must be prefixed with `VITE_` to be accessible in the 
 | `tailwind.config.ts` | Tailwind CSS configuration |
 | `.eslintrc.cjs` | ESLint rules |
 | `.prettierrc` | Prettier formatting rules |
-| `vitest.config.ts` | Vitest test configuration |
 
 ## Path Aliases
 

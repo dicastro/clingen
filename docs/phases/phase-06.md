@@ -1,41 +1,38 @@
-# Phase 6 – Diagnostics and Polish
+# Phase 6 – Classification and Reporting
 
 ## Goals
 
-Complete the diagnostics system, refine the UI, and ensure the application is production-ready.
+Complete the classification display and add the PDF export. At this point the application is feature-complete for the initial set of criteria.
 
 ## Deliverables
 
-### Diagnostic Export
-- "Download Diagnostic Report" button always available during/after analysis
-- Exports complete JSON as described in logging documentation
+### Classification Display
+- Final class prominently displayed with colour coding (1–5)
+- Combination rule shown explicitly: "1 Very Strong + 1 Moderate → Likely Pathogenic"
+- Points-based score (Tavtigian 2020) shown alongside rule-based result
+- Conflicting evidence banner listing conflicting criteria
 
-### Diagnostic Viewer (`#/diagnostics`)
-- File drag-and-drop or picker
-- Full analysis reproduced in read-only mode
-- Structured log panel alongside
-- Filter by criterion, level, text
+### PDF Export (`@react-pdf/renderer`)
+- Full classification report as downloadable PDF
+- Content: variant, gene, spec version, date, all criteria results, combination rule, final class
+- Generated in the active UI language
+- Specification reference cited
 
-### UI Polish
-- Information (ℹ) buttons throughout with specification explanations
-- Consistent error states and empty states
-- Accessibility audit (keyboard navigation, screen reader labels)
-- Loading skeletons
+### JSON Export (Structured Result)
+- Separate from the diagnostic export
+- Machine-readable result intended for LIMS import or further processing
+- Contains: variant, gene, spec version, final class, all applied criteria with weights
 
-### i18n Completion
-- All translation keys filled in for EN and ES
-- PDF export verified in both languages
-
-### Performance
-- Lazy loading for large static JSON assets (Table 4, Table 9)
-- Bundle size analysis and optimisation if needed
+### Spec Document Download
+- Original specification PDFs available from the About page
 
 ## Acceptance Criteria
 
-- [ ] Diagnostic export downloads correctly
-- [ ] Diagnostic viewer reproduces session accurately
-- [ ] Log viewer filters work
-- [ ] All i18n keys translated in EN and ES
-- [ ] No console errors or warnings in production build
-- [ ] Lighthouse score ≥ 80 (performance, accessibility)
+- [ ] Full classification (not partial) displayed when all criteria evaluated
+- [ ] Combination rule clearly shown
+- [ ] Points score shown alongside
+- [ ] Conflicting evidence flagged
+- [ ] PDF generates correctly in EN and ES
+- [ ] Structured JSON export is valid and complete
+- [ ] Spec PDFs downloadable from About page
 - [ ] Build and deploy succeed

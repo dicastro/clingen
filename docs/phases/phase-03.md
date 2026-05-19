@@ -1,45 +1,93 @@
-# Phase 3 – Criteria Engine Core
+# Phase 3 – Criteria Shell and Observability
 
 ## Goals
 
-Implement the criteria engine infrastructure and all BRCA1/2 criteria using only static data (no external API calls yet). This phase proves the Strategy pattern works end-to-end and produces a partial classification result.
+This is the most important infrastructure phase. By the end of this phase, the application has its complete visual and diagnostic skeleton. Every subsequent phase adds real logic into a framework that is already fully observable and debuggable.
+
+The key principle: **build the instrumentation before building the logic**.
 
 ## Deliverables
 
-### Criteria Engine Infrastructure
-- `CriteriaOrchestrator`: loads strategies from registry, runs them, streams results
-- Criterion dependency resolution
-- Individual criterion retry support
-- `criterion:result` events updating `criteriaSlice`
-- Classification recomputed after each new result
+### Criteria Registry and Stubs
+- All BRCA1 v1.2 and BRCA2 v1.2 criteria registered — active and inactive
+- Active criteria: return `not_implemented` status (visually distinct)
+- Inactive criteria: return `not_applicable` with the correct rationale from the specification
+- The UI renders one card per registered criterion automatically (no UI change required when a criterion is later implemented)
 
-### All BRCA1/2 v1.2 Criteria Implemented
-- Active criteria: implemented with full logic using static data (Table 4, Table 9, BayesDel JSON)
-- Inactive criteria: implemented as documented stubs returning `not_applicable`
-- Criteria requiring external data (gnomAD, VEP, SpliceAI): return `data_unavailable` with manual entry fallback
+### Criteria Cards UI
+- One card per criterion, in specification order
+- Status badge: Not Implemented / Not Applicable / Applied / Not Applied / Awaiting Data / Error
+- Weight badge (shown when criterion is applied)
+- One-line summary of result or reason
+- Expandable detail panel showing:
+  - Specification rule description
+  - Input values used (empty at this stage)
+  - Data source labels
+- Retry button per criterion (wired to event bus, no-op until Phase 4)
 
-### Criteria UI
-- One card per criterion (active + inactive)
-- Status badge: Applied / Not applied / Not applicable / Awaiting data / Error
-- Weight badge when applied
-- Expandable detail panel
-- Retry button
+### Information Buttons (ℹ)
+- Every criterion card has an (ℹ) button
+- Opens a panel with:
+  - Plain-language explanation of what the criterion measures
+  - Why it is active or inactive for this gene/version
+  - Which section of the specification it corresponds to
+- All text sourced from i18n translation files
 
-### Classification Engine
-- ACMG/AMP combination rules (Table 3)
-- Points-based fallback (Tavtigian 2020)
-- Conflicting evidence detection
-- Result displayed with all contributing criteria listed
+### Session Logger
+- `SessionLogger` fully implemented in `src/lib/logger/`
+- Injected into `EvaluationContext`
+- Logs: spec version, gene, criterion ID, timestamp, level, message, structured data
+- All log entries stored in `sessionLogSlice`
 
-### Manual Data Entry
-- For any criterion showing `data_unavailable`, a form allows manual entry of the required value
-- Manual entry is clearly marked as such in results and logs
+### Diagnostic JSON Export
+- "Download Diagnostic Report" button visible at all times during/after analysis
+- Exports a single JSON file containing:
+  - Variant and gene analysed
+  - Spec version
+  - All criterion results (including `not_implemented` and `not_applicable`)
+  - All session log entries
+  - All annotation data (empty at this stage)
+  - App version and export timestamp
+- File can be loaded in the diagnostics viewer to reproduce the session
+
+### Diagnostic Viewer (`#/diagnostics`)
+- Accepts a diagnostic JSON file via drag-and-drop or file picker
+- Loads state into store in read-only mode
+- Renders the full criteria UI as the user saw it
+- Shows a structured log panel alongside:
+  - Filter by log level (debug / info / warn / error)
+  - Filter by criterion ID
+  - Free-text search
+  - Timestamps relative to analysis start
+  - Collapsible structured data objects
+
+### CriteriaOrchestrator
+- `src/features/criteria/CriteriaOrchestrator.ts` fully implemented
+- Loads all strategies for the selected gene + spec version from registry
+- Runs active criteria (stub implementations at this stage)
+- Emits `criterion:result` events → updates `criteriaSlice`
+- Handles per-criterion errors without failing the whole analysis
+- Supports single-criterion retry (re-runs one strategy, updates its result)
+- Respects declared criterion dependencies (`dependsOn`)
+
+## What This Phase Enables
+
+After Phase 3 is complete:
+- A user can open the app, enter a variant, and see all criteria listed with their status
+- They can read the (ℹ) explanations for each criterion
+- They can download a diagnostic report
+- They can send that report to the developer
+- The developer can load it in the diagnostics viewer and see exactly what the user saw, with full logs
+- When a criterion is implemented in Phase 4, the full observability stack is already in place
 
 ## Acceptance Criteria
 
-- [ ] All criteria appear in UI for BRCA1 and BRCA2
-- [ ] Inactive criteria show with correct inactive reason
-- [ ] Active criteria using static data produce correct results for test variants
-- [ ] Classification result computed from static-data criteria
-- [ ] Manual entry works for all external-data criteria
+- [ ] All BRCA1 and BRCA2 v1.2 criteria appear in the UI
+- [ ] Inactive criteria show `not_applicable` with correct rationale
+- [ ] Active criteria show `not_implemented` (visually distinct from errors)
+- [ ] Each criterion card is expandable
+- [ ] Each criterion card has a working (ℹ) button with translated content
+- [ ] Diagnostic JSON export downloads correctly and is valid JSON
+- [ ] Diagnostic viewer loads the exported file and reproduces the UI
+- [ ] Log viewer filters work (level, criterion, text)
 - [ ] Build and deploy succeed
