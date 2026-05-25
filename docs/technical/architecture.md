@@ -208,16 +208,21 @@ Key events:
 
 ```
 User enters variant + gene
-↓
-Variant parsing (HGVS validation) → variantSlice
-↓
-Annotation fetch (parallel API calls, cached) → annotationSlice
-↓
-Criteria evaluation (parallel where possible, Strategy per criterion)
-↓  [results stream in as each criterion completes]
-criteriaSlice updated per result → classification recomputed → classificationSlice
-↓
-Report view (render + export)
+        ↓
+HGVS parsing and normalisation
+  (detects c. or g. notation; converts g. to c. if needed; validates format)
+        ↓
+variantSlice updated with parsed and normalised variant
+        ↓
+Annotation fetch — parallel API calls, results cached in localStorage
+        ↓
+Criteria evaluation — parallel where no dependencies; Strategy per criterion
+        ↓  [results stream in as each criterion completes]
+criteriaSlice updated per result → partial classification recomputed
+        ↓
+All criteria complete → final classification
+        ↓
+Report view (display + export options)
 ```
 
 ## Specification Version Handling
